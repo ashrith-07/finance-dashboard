@@ -48,6 +48,7 @@ export const useTransactionStore = create(
       }),
       {
         name: 'finance-dashboard-transactions',
+        version: 1, // Invalidates old cache
         partialize: (state) => ({ transactions: state.transactions }),
       },
     ),
