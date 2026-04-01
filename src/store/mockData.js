@@ -1,10 +1,3 @@
-/**
- * Mock transaction data — 25 realistic entries spanning the last 30 days.
- * Each transaction mirrors what a real finance dashboard would surface:
- * payroll, SaaS subscriptions, vendor invoices, contractor fees, ad spend, etc.
- */
-
-/** Returns a JS Date object for `daysAgo` days before today, at a specific hour. */
 const daysBack = (daysAgo, hour = 9, minute = 0) => {
   const d = new Date();
   d.setDate(d.getDate() - daysAgo);
@@ -12,9 +5,7 @@ const daysBack = (daysAgo, hour = 9, minute = 0) => {
   return d.toISOString();
 };
 
-/** @type {import('./useTransactionStore').Transaction[]} */
 export const MOCK_TRANSACTIONS = [
-  // ── Income ───────────────────────────────────────────────────────────────
   {
     id: 'txn_001',
     date: daysBack(1, 10, 15),
@@ -96,8 +87,6 @@ export const MOCK_TRANSACTIONS = [
     type: 'income',
     note: 'Auto-renewal, 8-seat team plan',
   },
-
-  // ── Expenses ─────────────────────────────────────────────────────────────
   {
     id: 'txn_010',
     date: daysBack(1, 8, 0),

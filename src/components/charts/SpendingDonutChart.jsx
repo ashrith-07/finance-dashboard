@@ -1,17 +1,16 @@
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 
-// OKLCH-derived palette for categories — visually distinct on dark
 const CATEGORY_COLORS = [
-  'oklch(55% 0.22 265)',  // indigo
-  'oklch(65% 0.18 145)',  // green
-  'oklch(62% 0.20 25)',   // coral
-  'oklch(75% 0.16 74)',   // amber
-  'oklch(62% 0.19 310)',  // violet
-  'oklch(68% 0.17 195)',  // teal
-  'oklch(58% 0.16 340)',  // rose
-  'oklch(70% 0.15 55)',   // gold
-  'oklch(60% 0.18 230)',  // blue-slate
-  'oklch(64% 0.20 0)',    // red-orange
+  'oklch(55% 0.22 265)',
+  'oklch(65% 0.18 145)',
+  'oklch(62% 0.20 25)',
+  'oklch(75% 0.16 74)',
+  'oklch(62% 0.19 310)',
+  'oklch(68% 0.17 195)',
+  'oklch(58% 0.16 340)',
+  'oklch(70% 0.15 55)',
+  'oklch(60% 0.18 230)',
+  'oklch(64% 0.20 0)',
 ];
 
 const fmt = (n) =>
@@ -22,10 +21,6 @@ const fmt = (n) =>
     maximumFractionDigits: 1,
   }).format(n);
 
-/**
- * Aggregate expense transactions into category totals.
- * @param {import('../../store/useTransactionStore').Transaction[]} transactions
- */
 function buildCategoryData(transactions) {
   const map = {};
   transactions
@@ -64,7 +59,6 @@ export function SpendingDonutChart({ transactions }) {
 
   return (
     <div className="flex items-center gap-4 min-h-52">
-      {/* Chart */}
       <div className="h-48 w-48 shrink-0">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -89,7 +83,6 @@ export function SpendingDonutChart({ transactions }) {
         </ResponsiveContainer>
       </div>
 
-      {/* Legend */}
       <div className="flex flex-col gap-2 flex-1 min-w-0">
         {data.slice(0, 7).map((d, i) => {
           const pct = total > 0 ? ((d.value / total) * 100).toFixed(1) : '0';

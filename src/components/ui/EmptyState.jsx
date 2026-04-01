@@ -1,7 +1,6 @@
 export function EmptyState({ reason, message, onClear }) {
   return (
     <div className="flex flex-col items-center justify-center py-20 px-8 text-center">
-      {/* Icon */}
       <div className="w-14 h-14 rounded-xl bg-[oklch(22%_0.012_240)] flex items-center justify-center mb-5">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="oklch(45% 0.013 240)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
           {reason === 'no-results' ? (

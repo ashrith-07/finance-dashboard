@@ -17,10 +17,6 @@ const fmt = (n) =>
     maximumFractionDigits: 1,
   }).format(n);
 
-/**
- * Build a cumulative daily balance series for the last 30 days.
- * @param {import('../../store/useTransactionStore').Transaction[]} transactions
- */
 function buildBalanceSeries(transactions) {
   const now = new Date();
   const days = [];
@@ -32,7 +28,6 @@ function buildBalanceSeries(transactions) {
     days.push(d);
   }
 
-  // Sort transactions by date ascending
   const sorted = [...transactions].sort((a, b) => new Date(a.date) - new Date(b.date));
 
   let runningBalance = 0;
@@ -41,11 +36,10 @@ function buildBalanceSeries(transactions) {
     const dayEnd = new Date(day);
     dayEnd.setHours(23, 59, 59, 999);
 
-    // Add all transactions on this day
     sorted.forEach((tx) => {
       const txDate = new Date(tx.date);
       if (txDate >= day && txDate <= dayEnd) {
-        runningBalance += tx.amount; // income positive, expense negative
+        runningBalance += tx.amount;
       }
     });
 
@@ -71,8 +65,6 @@ function CustomTooltip({ active, payload, label }) {
 
 export function BalanceTrendChart({ transactions }) {
   const data = buildBalanceSeries(transactions);
-
-  // Show every 5th label to avoid crowding
   const tickInterval = 4;
 
   return (

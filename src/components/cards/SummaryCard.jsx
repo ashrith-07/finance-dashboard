@@ -8,17 +8,11 @@ const fmt = (n) =>
 
 const fmtSigned = (n) => (n >= 0 ? `+${fmt(n)}` : `-${fmt(n)}`);
 
-/**
- * SummaryCard — one of the three overview metrics.
- *
- * @param {{ label: string, value: number, type: 'balance'|'income'|'expense', change?: number }} props
- */
 export function SummaryCard({ label, value, type, change }) {
   const isBalance = type === 'balance';
   const isIncome  = type === 'income';
   const isPositive = value >= 0;
 
-  /* ── Color scheme per type ── */
   const colors = {
     balance: isPositive
       ? { val: 'text-[oklch(95%_0.004_240)]', bar: 'bg-[oklch(55%_0.22_265)]' }
@@ -27,20 +21,16 @@ export function SummaryCard({ label, value, type, change }) {
     expense: { val: 'text-[oklch(62%_0.20_25)]',  bar: 'bg-[oklch(62%_0.20_25)]'  },
   }[type];
 
-  /* ── Progress bar width (relative to a nominal $100k reference) ── */
   const pct = Math.min(100, (Math.abs(value) / 80000) * 100);
 
   return (
     <article className="p-5 rounded-xl border border-[oklch(22%_0.012_240)] bg-[oklch(16%_0.010_240)] flex flex-col gap-4 overflow-hidden relative">
-      {/* Subtle top accent rule */}
       <div className={`absolute top-0 left-0 right-0 h-[2px] ${colors.bar} opacity-60`} />
 
-      {/* Header */}
       <div className="flex items-center justify-between">
         <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-[oklch(45%_0.013_240)]">
           {label}
         </span>
-        {/* Icon */}
         <div className="w-7 h-7 rounded-md bg-[oklch(22%_0.012_240)] flex items-center justify-center">
           {isBalance && (
             <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="oklch(70% 0.010 240)" strokeWidth="1.5" strokeLinecap="round">
@@ -62,7 +52,6 @@ export function SummaryCard({ label, value, type, change }) {
         </div>
       </div>
 
-      {/* Value */}
       <div>
         <p className={`text-3xl font-bold tracking-tight tabular-nums ${colors.val}`}>
           {isBalance ? (isPositive ? `+${fmt(value)}` : `-${fmt(value)}`) : fmt(value)}
@@ -74,7 +63,6 @@ export function SummaryCard({ label, value, type, change }) {
         )}
       </div>
 
-      {/* Progress bar */}
       <div className="h-[3px] bg-[oklch(22%_0.012_240)] rounded-full overflow-hidden">
         <div
           className={`h-full rounded-full transition-all duration-700 ease-out ${colors.bar}`}
