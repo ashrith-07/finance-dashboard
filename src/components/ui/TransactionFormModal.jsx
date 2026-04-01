@@ -6,14 +6,14 @@ const CATEGORIES = [
   'Contractor', 'Legal & Compliance', 'Office & Admin',
 ];
 
-const emptyForm = {
+const makeEmptyForm = () => ({
   name: '',
   amount: '',
   date: new Date().toISOString().split('T')[0],
   category: 'SaaS Tools',
   type: 'expense',
   note: '',
-};
+});
 
 function Field({ label, children, required }) {
   return (
@@ -35,7 +35,7 @@ const inputCls = `
 `.trim();
 
 export function TransactionFormModal({ isOpen, mode, initialData, onSave, onClose }) {
-  const [form, setForm] = useState(emptyForm);
+  const [form, setForm] = useState(makeEmptyForm);
   const [errors, setErrors] = useState({});
 
   useEffect(() => {
@@ -44,13 +44,13 @@ export function TransactionFormModal({ isOpen, mode, initialData, onSave, onClos
       setForm({
         name:     initialData.name     ?? '',
         amount:   String(Math.abs(initialData.amount ?? 0)),
-        date:     initialData.date?.split('T')[0] ?? emptyForm.date,
+        date:     initialData.date?.split('T')[0] ?? new Date().toISOString().split('T')[0],
         category: initialData.category ?? 'SaaS Tools',
         type:     initialData.type     ?? 'expense',
         note:     initialData.note     ?? '',
       });
     } else {
-      setForm(emptyForm);
+      setForm(makeEmptyForm());
     }
     setErrors({});
   }, [isOpen, mode, initialData]);
