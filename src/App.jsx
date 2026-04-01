@@ -1,179 +1,173 @@
+import { useState } from 'react';
 import './App.css';
-import { useTransactionStore, useFilterStore, useAuthStore, selectVisibleTransactions, selectSummaryMetrics, selectEmptyState } from './store';
+import { TopNav } from './components/layout/TopNav';
+import { SummaryCard } from './components/cards/SummaryCard';
+import { BalanceTrendChart } from './components/charts/BalanceTrendChart';
+import { SpendingDonutChart } from './components/charts/SpendingDonutChart';
+import { TransactionTable } from './components/table/TransactionTable';
+import {
+  useTransactionStore,
+  useFilterStore,
+  selectVisibleTransactions,
+  selectSummaryMetrics,
+  selectEmptyState,
+} from './store';
 
-/**
- * App.jsx — Root shell.
- *
- * Currently a lightweight smoke-test harness that proves the store layer
- * is wired correctly. Replace the body with real UI components as you build
- * out the dashboard pages.
- */
 function App() {
-  // ── Store subscriptions ─────────────────────────────────────────────────
-  const transactions  = useTransactionStore((s) => s.transactions);
-  const filters       = useFilterStore((s) => s);
-  const { userRole, toggleRole, isAdmin } = useAuthStore();
+  // ── Store subscriptions ──────────────────────────────────────────────────
+  const transactions         = useTransactionStore((s) => s.transactions);
+  const deleteTransaction    = useTransactionStore((s) => s.deleteTransaction);
 
-  // ── Derived data (pure selectors — zero side-effects) ──────────────────
-  const visible     = selectVisibleTransactions(transactions, filters);
-  const metrics     = selectSummaryMetrics(visible);
-  const emptyState  = selectEmptyState(transactions, visible, filters);
+  const searchQuery  = useFilterStore((s) => s.searchQuery);
+  const sortKey      = useFilterStore((s) => s.sortKey);
+  const typeFilter   = useFilterStore((s) => s.typeFilter);
+  const categoryFilter = useFilterStore((s) => s.categoryFilter);
+  const setSearchQuery = useFilterStore((s) => s.setSearchQuery);
+  const setSortKey   = useFilterStore((s) => s.setSortKey);
+  const resetFilters = useFilterStore((s) => s.resetFilters);
 
-  const fmt = (n) =>
-    new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n);
+  const filters = { searchQuery, sortKey, typeFilter, categoryFilter };
+
+  // ── Derived data ─────────────────────────────────────────────────────────
+  const visible    = selectVisibleTransactions(transactions, filters);
+  const allMetrics = selectSummaryMetrics(transactions);  // overall metrics, unfiltered
+  const emptyState = selectEmptyState(transactions, visible, filters);
+
+  // ── Local UI state ───────────────────────────────────────────────────────
+  const [editTarget, setEditTarget] = useState(null); // future edit modal hook point
+
+  const handleEdit = (tx) => {
+    setEditTarget(tx);
+    // Edit modal/panel will be wired here in the next iteration
+    console.info('[Admin] Edit transaction:', tx.id);
+  };
+
+  const handleDelete = (id) => {
+    if (window.confirm('Delete this transaction?')) {
+      deleteTransaction(id);
+    }
+  };
 
   return (
-    <main style={{ padding: '2rem', fontFamily: 'var(--font-sans)', color: 'var(--color-neutral-100)' }}>
-      {/* Role badge */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2rem' }}>
-        <h1 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 700 }}>
-          Finance Dashboard
-        </h1>
-        <button
-          id="role-toggle"
-          onClick={toggleRole}
-          style={{
-            padding: '6px 14px',
-            borderRadius: 6,
-            border: '1px solid var(--color-accent-400)',
-            background: isAdmin() ? 'var(--color-accent-600)' : 'transparent',
-            color: 'var(--color-neutral-100)',
-            cursor: 'pointer',
-            fontSize: '0.875rem',
-            fontWeight: 600,
-          }}
-        >
-          Role: {userRole}
-        </button>
-      </div>
+    <div className="min-h-screen bg-[oklch(11%_0.008_240)] text-[oklch(95%_0.004_240)]">
+      {/* ── Navigation ──────────────────────────────────────────────────── */}
+      <TopNav
+        searchQuery={searchQuery}
+        onSearch={setSearchQuery}
+        sortKey={sortKey}
+        onSort={setSortKey}
+      />
 
-      {/* Metrics summary */}
-      <section style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem', marginBottom: '2rem' }}>
-        {[
-          { label: 'Total Income', value: fmt(metrics.totalIncome),    color: 'var(--color-up)' },
-          { label: 'Total Expenses', value: fmt(metrics.totalExpenses), color: 'var(--color-down)' },
-          { label: 'Net Cashflow', value: fmt(metrics.netCashflow),    color: metrics.netCashflow >= 0 ? 'var(--color-up)' : 'var(--color-down)' },
-        ].map(({ label, value, color }) => (
-          <div
-            key={label}
-            style={{
-              padding: '1.25rem',
-              borderRadius: 10,
-              background: 'var(--color-neutral-900)',
-              border: '1px solid var(--color-neutral-800)',
-            }}
-          >
-            <p style={{ margin: '0 0 4px', fontSize: '0.75rem', color: 'var(--color-neutral-400)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{label}</p>
-            <p style={{ margin: 0, fontSize: '1.5rem', fontWeight: 700, color }}>{value}</p>
+      {/* ── Main content ────────────────────────────────────────────────── */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 pb-16 pt-8">
+
+        {/* ── Overview cards ─────────────────────────────────────────────── */}
+        <section aria-label="Financial overview" className="mb-8">
+          <h2 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[oklch(45%_0.013_240)] mb-4">
+            Overview
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <SummaryCard
+              label="Net Balance"
+              value={allMetrics.netCashflow}
+              type="balance"
+            />
+            <SummaryCard
+              label="Total Income"
+              value={allMetrics.totalIncome}
+              type="income"
+            />
+            <SummaryCard
+              label="Total Expenses"
+              value={allMetrics.totalExpenses}
+              type="expense"
+            />
           </div>
-        ))}
-      </section>
+        </section>
 
-      {/* Filters row */}
-      <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
-        <input
-          id="search-input"
-          type="search"
-          placeholder="Search by name or category…"
-          value={filters.searchQuery}
-          onChange={(e) => filters.setSearchQuery(e.target.value)}
-          style={{
-            flex: 1,
-            minWidth: 220,
-            padding: '8px 12px',
-            borderRadius: 6,
-            border: '1px solid var(--color-neutral-700)',
-            background: 'var(--color-neutral-900)',
-            color: 'var(--color-neutral-100)',
-            fontSize: '0.875rem',
-          }}
-        />
-        <select
-          id="type-filter"
-          value={filters.typeFilter}
-          onChange={(e) => filters.setTypeFilter(e.target.value)}
-          style={{ padding: '8px 12px', borderRadius: 6, border: '1px solid var(--color-neutral-700)', background: 'var(--color-neutral-900)', color: 'var(--color-neutral-100)', fontSize: '0.875rem' }}
-        >
-          <option value="all">All Types</option>
-          <option value="income">Income</option>
-          <option value="expense">Expense</option>
-        </select>
-        <select
-          id="sort-select"
-          value={filters.sortKey}
-          onChange={(e) => filters.setSortKey(e.target.value)}
-          style={{ padding: '8px 12px', borderRadius: 6, border: '1px solid var(--color-neutral-700)', background: 'var(--color-neutral-900)', color: 'var(--color-neutral-100)', fontSize: '0.875rem' }}
-        >
-          <option value="date-desc">Date ↓ (newest)</option>
-          <option value="date-asc">Date ↑ (oldest)</option>
-          <option value="amount-desc">Amount ↓ (largest)</option>
-          <option value="amount-asc">Amount ↑ (smallest)</option>
-        </select>
-        {(filters.searchQuery || filters.typeFilter !== 'all') && (
-          <button id="clear-filters" onClick={filters.resetFilters} style={{ padding: '8px 12px', borderRadius: 6, border: '1px solid var(--color-neutral-700)', background: 'transparent', color: 'var(--color-neutral-400)', fontSize: '0.875rem', cursor: 'pointer' }}>
-            Clear filters
-          </button>
-        )}
-      </div>
+        {/* ── Charts ─────────────────────────────────────────────────────── */}
+        <section aria-label="Analytics" className="mb-8">
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
 
-      {/* Transaction count */}
-      <p style={{ margin: '0 0 1rem', fontSize: '0.875rem', color: 'var(--color-neutral-500)' }}>
-        Showing {visible.length} of {transactions.length} transactions
-      </p>
+            {/* Balance trend — takes 3/5 width on large screens */}
+            <div className="lg:col-span-3 rounded-xl border border-[oklch(22%_0.012_240)] bg-[oklch(16%_0.010_240)] p-5">
+              <div className="flex items-baseline justify-between mb-5">
+                <div>
+                  <h2 className="text-sm font-semibold text-[oklch(90%_0.006_240)]">
+                    Balance Trend
+                  </h2>
+                  <p className="text-[11px] text-[oklch(45%_0.013_240)] mt-0.5">
+                    Cumulative net cashflow · last 30 days
+                  </p>
+                </div>
+              </div>
+              <BalanceTrendChart transactions={transactions} />
+            </div>
 
-      {/* Empty state */}
-      {emptyState.isEmpty ? (
-        <div
-          id="empty-state"
-          style={{
-            padding: '4rem 2rem',
-            textAlign: 'center',
-            color: 'var(--color-neutral-500)',
-            borderRadius: 10,
-            border: '1px dashed var(--color-neutral-800)',
-          }}
-        >
-          <p style={{ fontSize: '1rem', margin: 0 }}>{emptyState.message}</p>
-          {emptyState.reason === 'no-results' && (
-            <button
-              onClick={filters.resetFilters}
-              style={{ marginTop: '1rem', padding: '8px 16px', borderRadius: 6, border: '1px solid var(--color-accent-400)', background: 'transparent', color: 'var(--color-accent-400)', cursor: 'pointer', fontSize: '0.875rem' }}
-            >
-              Clear all filters
-            </button>
-          )}
-        </div>
-      ) : (
-        /* Transaction list */
-        <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-          {visible.map((tx) => (
-            <li
-              key={tx.id}
-              id={`tx-${tx.id}`}
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                padding: '0.875rem 1rem',
-                borderRadius: 8,
-                background: 'var(--color-neutral-900)',
-                border: '1px solid var(--color-neutral-800)',
-              }}
-            >
-              <div>
-                <p style={{ margin: 0, fontWeight: 500, fontSize: '0.9rem' }}>{tx.name}</p>
-                <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: 'var(--color-neutral-500)' }}>
-                  {tx.category} · {new Date(tx.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+            {/* Spending breakdown — takes 2/5 width */}
+            <div className="lg:col-span-2 rounded-xl border border-[oklch(22%_0.012_240)] bg-[oklch(16%_0.010_240)] p-5">
+              <div className="mb-5">
+                <h2 className="text-sm font-semibold text-[oklch(90%_0.006_240)]">
+                  Spending Breakdown
+                </h2>
+                <p className="text-[11px] text-[oklch(45%_0.013_240)] mt-0.5">
+                  By category · all time
                 </p>
               </div>
-              <span style={{ fontWeight: 700, fontSize: '1rem', color: tx.type === 'income' ? 'var(--color-up)' : 'var(--color-down)' }}>
-                {tx.type === 'income' ? '+' : ''}{fmt(tx.amount)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </main>
+              <SpendingDonutChart transactions={transactions} />
+            </div>
+
+          </div>
+        </section>
+
+        {/* ── Transactions table ──────────────────────────────────────────── */}
+        <section aria-label="Transactions">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-sm font-semibold text-[oklch(90%_0.006_240)]">
+                Transactions
+              </h2>
+              <p className="text-[11px] text-[oklch(45%_0.013_240)] mt-0.5">
+                {visible.length} of {transactions.length} entries
+              </p>
+            </div>
+
+            {/* Active filter pills */}
+            {(searchQuery || typeFilter !== 'all' || categoryFilter.length > 0) && (
+              <div className="flex items-center gap-2">
+                {searchQuery && (
+                  <span className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-[oklch(22%_0.012_240)] text-[11px] text-[oklch(70%_0.010_240)]">
+                    "{searchQuery}"
+                    <button onClick={() => setSearchQuery('')} className="text-[oklch(45%_0.013_240)] hover:text-[oklch(70%_0.010_240)] cursor-pointer">×</button>
+                  </span>
+                )}
+                {typeFilter !== 'all' && (
+                  <span className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-[oklch(22%_0.012_240)] text-[11px] text-[oklch(70%_0.010_240)]">
+                    {typeFilter}
+                    <button onClick={() => useFilterStore.getState().setTypeFilter('all')} className="text-[oklch(45%_0.013_240)] hover:text-[oklch(70%_0.010_240)] cursor-pointer">×</button>
+                  </span>
+                )}
+                <button
+                  id="clear-all-filters"
+                  onClick={resetFilters}
+                  className="px-2.5 py-1 text-[11px] text-[oklch(45%_0.013_240)] hover:text-[oklch(70%_0.010_240)] transition-colors cursor-pointer"
+                >
+                  Clear all
+                </button>
+              </div>
+            )}
+          </div>
+
+          <TransactionTable
+            transactions={visible}
+            emptyState={emptyState}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+            onClearFilters={resetFilters}
+          />
+        </section>
+      </main>
+    </div>
   );
 }
 
