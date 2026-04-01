@@ -80,34 +80,33 @@ function App() {
         onSort={setSortKey}
       />
 
-      <main className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 pb-16 pt-6 sm:pt-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 pt-8 sm:pt-10">
 
-        <section aria-label="Financial overview" className="mb-6 sm:mb-8">
-          <h2 className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.1em] text-[oklch(45%_0.013_240)] mb-3 sm:mb-4">
-            Overview
-          </h2>
-          <div className="grid grid-cols-1 xs:grid-cols-3 gap-3 sm:gap-4">
+        <section aria-label="Financial overview" className="mb-10 sm:mb-12">
+          <p className="section-label mb-4">Overview</p>
+          <div className="grid grid-cols-1 xs:grid-cols-3 gap-4">
             <SummaryCard label="Net Balance"    value={allMetrics.netCashflow}   type="balance" />
             <SummaryCard label="Total Income"   value={allMetrics.totalIncome}   type="income"  />
             <SummaryCard label="Total Expenses" value={allMetrics.totalExpenses} type="expense" />
           </div>
         </section>
 
-        <section aria-label="Analytics" className="mb-6 sm:mb-8">
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 sm:gap-6">
+        <section aria-label="Analytics" className="mb-10 sm:mb-12">
+          <p className="section-label mb-4">Analytics</p>
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
 
-            <div className="lg:col-span-3 rounded-xl border border-[oklch(22%_0.012_240)] bg-[oklch(16%_0.010_240)] p-4 sm:p-5">
-              <div className="mb-4 sm:mb-5">
-                <h2 className="text-sm font-semibold text-[oklch(90%_0.006_240)]">Balance Trend</h2>
-                <p className="text-[11px] text-[oklch(45%_0.013_240)] mt-0.5">Cumulative net cashflow · last 30 days</p>
+            <div className="lg:col-span-3 rounded-xl border border-[oklch(24%_0.013_240)] bg-[oklch(16%_0.010_240)] p-5 sm:p-6">
+              <div className="mb-5">
+                <h2 className="text-sm font-semibold leading-none text-[oklch(92%_0.005_240)] tracking-[-0.01em]">Balance Trend</h2>
+                <p className="chart-subhead">Cumulative net cashflow · last 30 days</p>
               </div>
               <BalanceTrendChart transactions={transactions} />
             </div>
 
-            <div className="lg:col-span-2 rounded-xl border border-[oklch(22%_0.012_240)] bg-[oklch(16%_0.010_240)] p-4 sm:p-5">
-              <div className="mb-4 sm:mb-5">
-                <h2 className="text-sm font-semibold text-[oklch(90%_0.006_240)]">Spending Breakdown</h2>
-                <p className="text-[11px] text-[oklch(45%_0.013_240)] mt-0.5">By category · all time</p>
+            <div className="lg:col-span-2 rounded-xl border border-[oklch(24%_0.013_240)] bg-[oklch(16%_0.010_240)] p-5 sm:p-6">
+              <div className="mb-5">
+                <h2 className="text-sm font-semibold leading-none text-[oklch(92%_0.005_240)] tracking-[-0.01em]">Spending Breakdown</h2>
+                <p className="chart-subhead">By category · all time</p>
               </div>
               <SpendingDonutChart transactions={transactions} />
             </div>
@@ -117,32 +116,44 @@ function App() {
 
         <section aria-label="Transactions">
 
-          <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
-              <h2 className="text-sm font-semibold text-[oklch(90%_0.006_240)]">Transactions</h2>
-              <p className="text-[11px] text-[oklch(45%_0.013_240)] mt-0.5">
+              <h2 className="text-sm font-semibold leading-none text-[oklch(92%_0.005_240)] tracking-[-0.01em]">Transactions</h2>
+              <p className="text-xs text-[oklch(45%_0.013_240)] mt-1.5 tabular">
                 {visible.length} of {transactions.length} entries
               </p>
             </div>
 
             <div className="flex items-center gap-2 flex-wrap">
               {searchQuery && (
-                <span className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-[oklch(22%_0.012_240)] text-[11px] text-[oklch(70%_0.010_240)]">
-                  "{searchQuery}"
-                  <button onClick={() => setSearchQuery('')} className="text-[oklch(45%_0.013_240)] hover:text-white cursor-pointer">×</button>
+                <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[oklch(22%_0.012_240)] border border-[oklch(28%_0.012_240)] text-xs text-[oklch(72%_0.010_240)]">
+                  &ldquo;{searchQuery}&rdquo;
+                  <button
+                    onClick={() => setSearchQuery('')}
+                    className="text-[oklch(45%_0.013_240)] hover:text-[oklch(80%_0.008_240)] transition-colors cursor-pointer leading-none"
+                    aria-label="Clear search"
+                  >
+                    ×
+                  </button>
                 </span>
               )}
               {typeFilter !== 'all' && (
-                <span className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-[oklch(22%_0.012_240)] text-[11px] text-[oklch(70%_0.010_240)]">
+                <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[oklch(22%_0.012_240)] border border-[oklch(28%_0.012_240)] text-xs text-[oklch(72%_0.010_240)]">
                   {typeFilter}
-                  <button onClick={() => useFilterStore.getState().setTypeFilter('all')} className="text-[oklch(45%_0.013_240)] hover:text-white cursor-pointer">×</button>
+                  <button
+                    onClick={() => useFilterStore.getState().setTypeFilter('all')}
+                    className="text-[oklch(45%_0.013_240)] hover:text-[oklch(80%_0.008_240)] transition-colors cursor-pointer leading-none"
+                    aria-label="Clear type filter"
+                  >
+                    ×
+                  </button>
                 </span>
               )}
               {(searchQuery || typeFilter !== 'all') && (
                 <button
                   id="clear-all-filters"
                   onClick={resetFilters}
-                  className="px-2 py-1 text-[11px] text-[oklch(45%_0.013_240)] hover:text-[oklch(70%_0.010_240)] transition-colors cursor-pointer"
+                  className="px-2.5 py-1 text-xs text-[oklch(45%_0.013_240)] hover:text-[oklch(72%_0.010_240)] transition-colors cursor-pointer"
                 >
                   Clear all
                 </button>
@@ -154,9 +165,9 @@ function App() {
                 <button
                   id="add-transaction-btn"
                   onClick={openAdd}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[oklch(55%_0.22_265)] hover:bg-[oklch(62%_0.22_265)] text-white text-xs font-semibold transition-colors cursor-pointer shadow-[0_0_12px_oklch(55%_0.22_265/0.35)]"
+                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[oklch(55%_0.22_265)] hover:bg-[oklch(60%_0.22_265)] active:bg-[oklch(50%_0.22_265)] active:scale-[0.97] text-white text-xs font-semibold transition-all duration-150 cursor-pointer shadow-[0_0_16px_oklch(55%_0.22_265/0.3)] focus-visible:ring-2 focus-visible:ring-[oklch(70%_0.20_265)] focus-visible:ring-offset-1 focus-visible:ring-offset-[oklch(11%_0.008_240)]"
                 >
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
                     <path d="M6 1v10M1 6h10" />
                   </svg>
                   Add Transaction
